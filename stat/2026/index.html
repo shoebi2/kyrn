@@ -72,6 +72,18 @@ ol.lectures{list-style:none;margin:0;padding:0}
 .s{display:none}
 @media (max-width:719px){.f{display:none}.s{display:inline}.chip small{display:none}.chip{font-size:12px;padding:1px 6px}.l2{gap:4px}.wrap{padding:0 14px}.lec{grid-template-columns:38px 1fr;column-gap:8px}.no{font-size:27px}}
 
+/* ---------- 大事なお知らせの枠（一覧の上。lectures[].pin があり、その日が過ぎていないとき） ---------- */
+.pin{background:#D2F619;color:#13233B;border:2px solid #D2F619;border-radius:10px;padding:16px 18px 18px;margin:0 0 22px}
+.pin h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.06em;display:flex;justify-content:space-between;gap:12px;color:#13233B}
+.pin .when{margin:2px 0 6px;font-size:clamp(24px,6.4vw,36px);line-height:1.25;font-weight:700;font-family:var(--num);font-variant-numeric:tabular-nums}
+.pin ul{margin:0 0 14px;padding:0 0 0 1.2em;font-size:14px;line-height:1.75}
+.pin .act{display:flex;flex-wrap:wrap;gap:8px}
+.pin .chip{font-size:14px;padding:6px 16px}
+.pin .chip.pdf{background:#13233B;border-color:#13233B;color:#D2F619}
+.pin .chip[disabled]{color:inherit;border-color:currentColor;opacity:.75}
+.pin .chip:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.pin .f{display:inline}.pin .s{display:none}
+
 footer{padding:28px 0 48px;color:var(--sub);font-size:12px;line-height:1.8}
 footer p{margin:0 0 6px;max-width:64ch}
 [hidden]{display:none!important}
@@ -99,6 +111,7 @@ footer p{margin:0 0 6px;max-width:64ch}
 </section>
 
 <section id="list" hidden>
+  <section class="pin" id="pin" hidden></section>
   <div class="bar"><span id="upd"></span><button class="link" id="out" type="button">ロックして記憶を消す</button></div>
   <ol class="lectures" id="lectures"></ol>
 </section>
@@ -172,11 +185,23 @@ function render() {
     if (l.note) li.append(el("div", "note", l.note));
     ol.append(li);
   }
+  pin(t);
   const meta = $("#meta"); meta.textContent = "";
   for (const s of (MAN.course || [])) meta.append(el("span", "", s));
   meta.hidden = !meta.childElementCount;
   $("#upd").textContent = "最終更新 " + MAN.updated;
   $("#lock").hidden = true; $("#list").hidden = false;
+}
+
+function pin(t) {
+  const box = $("#pin"), l = MAN.lectures.find((x) => x.pin && x.date >= t);
+  box.textContent = ""; box.hidden = !l;
+  if (!l) return;
+  const left = Math.round((Date.parse(l.date) - Date.parse(t)) / 864e5);
+  const h = el("h2", "", l.pin.title); h.append(el("span", "", left ? `あと ${left} 日` : "今日"));
+  const ul = el("ul"); for (const x of l.pin.items) ul.append(el("li", "", x));
+  const act = el("div", "act"); for (const f of l.files) act.append(chip(f));
+  box.append(h, el("p", "when", `${fmtDate(l.date).replace(" ", "（")}）${l.pin.when}`), ul, act);
 }
 
 function chip(f) {
