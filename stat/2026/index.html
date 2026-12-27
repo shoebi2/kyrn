@@ -200,7 +200,7 @@ function pin(t) {
   const left = Math.round((Date.parse(l.date) - Date.parse(t)) / 864e5);
   const h = el("h2", "", l.pin.title); h.append(el("span", "", left ? `あと ${left} 日` : "今日"));
   const ul = el("ul"); for (const x of l.pin.items) ul.append(el("li", "", x));
-  const act = el("div", "act"); for (const f of l.files) act.append(chip(f));
+  const act = el("div", "act"); for (const f of l.files) if (!f.nopin) act.append(chip(f));
   box.append(h, el("p", "when", `${fmtDate(l.date).replace(" ", "（")}）${l.pin.when}`), ul, act);
 }
 
